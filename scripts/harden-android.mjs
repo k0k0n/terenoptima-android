@@ -101,7 +101,7 @@ if (!manifest.includes('android.webkit.WebView.EnableSafeBrowsing')) {
 fs.writeFileSync(manifestPath, manifest, 'utf8');
 console.log('[OK] Utwardzono AndroidManifest.xml + network_security_config.xml + data_extraction_rules.xml');
 
-// 3. Hardened MainActivity.java (public onCreate + public onStart, kompatybilne z BridgeActivity i Java 17)
+// 3. Hardened MainActivity.java + Android 15 Edge-to-Edge WindowInsets (status bar + nav bar + IME)
 const javaMainPath = path.join(appDir, 'src', 'main', 'java', 'pl', 'rossmann', 'terenoptima', 'MainActivity.java');
 fs.mkdirSync(path.dirname(javaMainPath), { recursive: true });
 
@@ -113,11 +113,21 @@ const flagSecureBlock = enableFlagSecure
 const mainActivityJava = `package pl.rossmann.terenoptima;
 
 import android.content.pm.ApplicationInfo;
+import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.FrameLayout;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
@@ -127,6 +137,8 @@ public class MainActivity extends BridgeActivity {
 ${flagSecureBlock}
         boolean isDebuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(isDebuggable);
+
+        setupEdgeToEdgeInsets();
         hardenWebView();
     }
 
@@ -134,6 +146,53 @@ ${flagSecureBlock}
     public void onStart() {
         super.onStart();
         hardenWebView();
+    }
+
+    private void setupEdgeToEdgeInsets() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(false);
+            controller.setAppearanceLightNavigationBars(true);
+        }
+
+        ViewGroup content = findViewById(android.R.id.content);
+        if (content == null) return;
+
+        final View appRoot = content.getChildAt(0);
+        content.setBackgroundColor(Color.WHITE);
+
+        final View statusBarScrim = new View(this);
+        statusBarScrim.setBackgroundColor(Color.parseColor("#C8002E"));
+        content.addView(
+            statusBarScrim,
+            new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, Gravity.TOP)
+        );
+
+        ViewCompat.setOnApplyWindowInsetsListener(content, (v, windowInsets) -> {
+            Insets sys = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+            );
+            Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
+            int bottomInset = Math.max(sys.bottom, ime.bottom);
+
+            if (appRoot != null && appRoot.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams lp = (ViewGroup.MarginLayoutParams) appRoot.getLayoutParams();
+                lp.setMargins(sys.left, sys.top, sys.right, bottomInset);
+                appRoot.setLayoutParams(lp);
+            }
+
+            ViewGroup.LayoutParams sLp = statusBarScrim.getLayoutParams();
+            if (sLp != null && sLp.height != sys.top) {
+                sLp.height = sys.top;
+                statusBarScrim.setLayoutParams(sLp);
+            }
+
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        ViewCompat.requestApplyInsets(content);
     }
 
     private void hardenWebView() {
@@ -154,7 +213,7 @@ ${flagSecureBlock}
 }
 `;
 fs.writeFileSync(javaMainPath, mainActivityJava, 'utf8');
-console.log('[OK] Zapisano utwardzony MainActivity.java');
+console.log('[OK] Zapisano utwardzony MainActivity.java z obsługą bezpiecznych marginesów Android 15');
 
 // 4. Patch android/app/build.gradle (najpierw buildTypes, potem signingConfigs)
 let gradle = fs.readFileSync(buildGradlePath, 'utf8');
