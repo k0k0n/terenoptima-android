@@ -1,0 +1,86 @@
+name: Publish OTA Update (TerenOptima Android)
+
+on:
+  workflow_dispatch:
+    inputs:
+      ota_version:
+        description: 'Nowy numer wersji OTA (musi być wyższy niż poprzedni, np. 8.4.1)'
+        required: true
+        default: '8.4.1'
+      min_native_version:
+        description: 'Minimalna wymagana wersja APK (np. 8.3.0)'
+        required: false
+        default: '8.3.0'
+      release_notes:
+        description: 'Opis zmian dla użytkownika'
+        required: false
+        default: 'Aktualizacja interfejsu i funkcji TerenOptima'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-ota:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Pobierz kod z repozytorium
+        uses: actions/checkout@v4
+
+      - name: Konfiguracja Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalacja zależności
+        run: npm install --no-audit --no-fund
+
+      - name: Bramka bezpieczeństwa przed publikacją OTA
+        run: npm run security:check
+
+      - name: Spakuj paczkę OTA + oblicz SHA-256 + podpisz ECDSA P-256
+        env:
+          OTA_VERSION: ${{ github.event.inputs.ota_version }}
+          OTA_MIN_NATIVE: ${{ github.event.inputs.min_native_version || '8.3.0' }}
+          OTA_NOTES: ${{ github.event.inputs.release_notes }}
+          OTA_BUNDLE_BASE_URL: https://github.com/${{ github.repository }}/releases/download/ota-latest
+          OTA_MANIFEST_URL: https://raw.githubusercontent.com/${{ github.repository }}/ota-channel/ota-manifest.json
+          OTA_PUBLIC_KEY_SPKI_B64: ${{ vars.OTA_PUBLIC_KEY_SPKI_B64 }}
+          OTA_PRIVATE_KEY_PEM: ${{ secrets.OTA_PRIVATE_KEY_PEM }}
+        run: npm run ota:build
+
+      - name: Publikuj paczkę ZIP w GitHub Release (tag ota-latest)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          OTA_VERSION: ${{ github.event.inputs.ota_version }}
+        run: |
+          if gh release view ota-latest >/dev/null 2>&1; then
+            gh release upload ota-latest dist-ota/ota-manifest.json dist-ota/terenoptima-ota-v${OTA_VERSION}.zip --clobber
+            gh release edit ota-latest --title "TerenOptima OTA v${OTA_VERSION}" --notes "Najnowsza paczka OTA: v${OTA_VERSION}"
+          else
+            gh release create ota-latest dist-ota/ota-manifest.json dist-ota/terenoptima-ota-v${OTA_VERSION}.zip \
+              --title "TerenOptima OTA v${OTA_VERSION}" \
+              --notes "Najnowsza paczka OTA: v${OTA_VERSION}"
+          fi
+
+      - name: Publikuj ota-manifest.json na gałęzi ota-channel (CORS-free HTTPS)
+        env:
+          OTA_VERSION: ${{ github.event.inputs.ota_version }}
+        run: |
+          mkdir -p /tmp/ota-branch
+          cp dist-ota/ota-manifest.json /tmp/ota-branch/ota-manifest.json
+          cd /tmp/ota-branch
+          git init
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b ota-channel
+          git add ota-manifest.json
+          git commit -m "OTA manifest v${OTA_VERSION}"
+          git remote add origin "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+          git push --force origin ota-channel
+
+      - name: Zapisz artefakt paczki OTA
+        uses: actions/upload-artifact@v4
+        with:
+          name: TerenOptima-OTA-v${{ github.event.inputs.ota_version }}
+          path: dist-ota/
+          retention-days: 30
