@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-/**
- * scripts/harden-android.mjs
- * Deterministycznie utwardza projekt android/ wygenerowany przez `npx cap add android`:
- *  - network_security_config.xml (wyłącznie HTTPS, wyłącznie certyfikaty systemowe)
- *  - data_extraction_rules.xml (blokada backupu w chmurze Google i transferu D2D)
- *  - AndroidManifest.xml (usesCleartextTraffic=false, allowBackup=false, SafeBrowsing)
- *  - MainActivity.java (wyłączony file/content access, brak mixed content, debug tylko w DEBUG)
- *  - app/build.gradle (R8/ProGuard + podpisywanie Release Keystore z env vars)
- *  - proguard-rules.pro (bezpieczne reguły keep dla Capacitor + CapacitorUpdater)
- *  - Ikony aplikacji (mipmap-mdpi .. xxxhdpi + adaptive icon foreground)
- */
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -35,7 +24,6 @@ fs.writeFileSync(
   path.join(xmlDir, 'network_security_config.xml'),
   `<?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-  <!-- Wymuszenie wyłącznie HTTPS (zero nieszyfrowanego HTTP) oraz tylko zaufanych certyfikatów systemowych -->
   <base-config cleartextTrafficPermitted="false">
     <trust-anchors>
       <certificates src="system" />
@@ -50,7 +38,6 @@ fs.writeFileSync(
   path.join(xmlDir, 'data_extraction_rules.xml'),
   `<?xml version="1.0" encoding="utf-8"?>
 <data-extraction-rules>
-  <!-- Dane operacyjne zostają wyłącznie lokalnie na urządzeniu (brak automatycznego backupu w chmurze) -->
   <cloud-backup>
     <exclude domain="root" path="." />
     <exclude domain="file" path="." />
@@ -115,7 +102,6 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 ${flagSecureBlock}
-        // Wyłącz zdalne debugowanie WebView w buildach produkcyjnych (Release)
         boolean isDebuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(isDebuggable);
 
@@ -138,7 +124,7 @@ ${flagSecureBlock}
 fs.writeFileSync(javaMainPath, mainActivityJava, 'utf8');
 console.log('[OK] Zapisano utwardzony MainActivity.java');
 
-// 4. Patch android/app/build.gradle (versionCode/versionName, R8 minify, Release signing)
+// 4. Patch android/app/build.gradle (najpierw buildTypes, potem signingConfigs)
 let gradle = fs.readFileSync(buildGradlePath, 'utf8');
 const verName = process.env.ANDROID_VERSION_NAME || pkg.version || '8.3.0';
 const verCode = parseInt(process.env.ANDROID_VERSION_CODE || '80300', 10);
@@ -146,8 +132,26 @@ const verCode = parseInt(process.env.ANDROID_VERSION_CODE || '80300', 10);
 gradle = gradle.replace(/versionCode\s+\d+/, `versionCode ${verCode}`);
 gradle = gradle.replace(/versionName\s+"[^"]*"/, `versionName "${verName}"`);
 
+if (!gradle.includes('shrinkResources true')) {
+  gradle = gradle.replace(
+    /buildTypes\s*\{\s*release\s*\{[^}]*\}\s*\}/,
+    `buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }`
+  );
+}
+
 if (!gradle.includes('signingConfigs {')) {
-  const signingBlock = `    signingConfigs {
+  gradle = gradle.replace(
+    /(\s*)buildTypes\s*\{/,
+    `$1signingConfigs {
         release {
             def ksPath = System.getenv("ANDROID_KEYSTORE_PATH")
             if (ksPath && file(ksPath).exists()) {
@@ -159,26 +163,14 @@ if (!gradle.includes('signingConfigs {')) {
         }
     }
 
-    buildTypes {`;
-  gradle = gradle.replace('    buildTypes {', signingBlock);
+$1buildTypes {`
+  );
 }
-
-gradle = gradle.replace(
-  /release\s*\{[\s\S]*?proguardFiles[^\n]*\n\s*\}/,
-  `release {
-            minifyEnabled true
-            shrinkResources true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
-            if (signingConfigs.release.storeFile != null) {
-                signingConfig signingConfigs.release
-            }
-        }`
-);
 
 fs.writeFileSync(buildGradlePath, gradle, 'utf8');
 console.log(`[OK] Zaktualizowano build.gradle (v${verName}, code=${verCode}, R8 minify + release signing)`);
 
-// 5. ProGuard / R8 keep rules for Capacitor & OTA Updater
+// 5. ProGuard / R8 keep rules
 const proguardRules = `
 # --- TerenOptima Capacitor + OTA Updater keep rules ---
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
@@ -194,7 +186,7 @@ if (!existingPg.includes('TerenOptima Capacitor')) {
 }
 console.log('[OK] Zaktualizowano proguard-rules.pro');
 
-// 6. Copy launcher icons from resources/android into android/app/src/main/res
+// 6. Copy launcher icons
 const srcIconsRoot = path.join(root, 'resources', 'android');
 if (fs.existsSync(srcIconsRoot)) {
   for (const dirName of fs.readdirSync(srcIconsRoot)) {
