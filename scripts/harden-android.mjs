@@ -8,6 +8,9 @@ const appDir = path.join(androidDir, 'app');
 const resDir = path.join(appDir, 'src', 'main', 'res');
 const manifestPath = path.join(appDir, 'src', 'main', 'AndroidManifest.xml');
 const buildGradlePath = path.join(appDir, 'build.gradle');
+const rootBuildGradlePath = path.join(androidDir, 'build.gradle');
+const variablesGradlePath = path.join(androidDir, 'variables.gradle');
+const wrapperPropsPath = path.join(androidDir, 'gradle', 'wrapper', 'gradle-wrapper.properties');
 const proguardPath = path.join(appDir, 'proguard-rules.pro');
 const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
 
@@ -15,6 +18,25 @@ if (!fs.existsSync(appDir)) {
   console.error('Brak katalogu android/app — najpierw uruchom: npx cap add android');
   process.exit(1);
 }
+
+// 0. Podbij Android SDK do 35 oraz AGP 8.6.1 + Gradle 8.7 (wymagane przez androidx.work 2.10+)
+if (fs.existsSync(variablesGradlePath)) {
+  let vars = fs.readFileSync(variablesGradlePath, 'utf8');
+  vars = vars.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 35');
+  vars = vars.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 35');
+  fs.writeFileSync(variablesGradlePath, vars, 'utf8');
+}
+if (fs.existsSync(rootBuildGradlePath)) {
+  let rGradle = fs.readFileSync(rootBuildGradlePath, 'utf8');
+  rGradle = rGradle.replace(/com\.android\.tools\.build:gradle:[0-9.]+/, 'com.android.tools.build:gradle:8.6.1');
+  fs.writeFileSync(rootBuildGradlePath, rGradle, 'utf8');
+}
+if (fs.existsSync(wrapperPropsPath)) {
+  let wProps = fs.readFileSync(wrapperPropsPath, 'utf8');
+  wProps = wProps.replace(/gradle-[0-9.]+-(all|bin)\.zip/, 'gradle-8.7-all.zip');
+  fs.writeFileSync(wrapperPropsPath, wProps, 'utf8');
+}
+console.log('[OK] Ustawiono compileSdk/targetSdk = 35, AGP 8.6.1 oraz Gradle 8.7');
 
 // 1. network_security_config.xml & data_extraction_rules.xml
 const xmlDir = path.join(resDir, 'xml');
