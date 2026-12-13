@@ -1,0 +1,13 @@
+{
+  "appVersion": "8.3.0",
+  "manifestUrl": "",
+  "allowlistedHosts": [
+    "github.com",
+    "objects.githubusercontent.com",
+    "release-assets.githubusercontent.com",
+    "raw.githubusercontent.com"
+  ],
+  "requireSignature": false,
+  "publicKeySpkiBase64": "",
+  "checkOnStartup": true
+}

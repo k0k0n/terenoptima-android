@@ -1,0 +1,16 @@
+node_modules/
+android/
+dist-ota/
+.ota-keys-LOCAL-DO-NOT-COMMIT/
+*.apk
+*.aab
+*.jks
+*.keystore
+*.pem
+*.p12
+*.xlsx
+*.xls
+*.csv
+TerenOptima_autosave.json
+.DS_Store
+Thumbs.db

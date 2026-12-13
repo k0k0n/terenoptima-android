@@ -1,0 +1,25 @@
+{
+  "name": "terenoptima-android",
+  "version": "8.3.0",
+  "description": "TerenOptima — natywna aplikacja Android (Capacitor 6) z utwardzonym WebView i aktualizacjami OTA",
+  "private": true,
+  "scripts": {
+    "cap:sync": "npx cap sync android",
+    "android:prepare": "node scripts/harden-android.mjs",
+    "ota:keys": "node scripts/generate-ota-keys.mjs",
+    "ota:build": "node scripts/build-ota.mjs",
+    "security:check": "node scripts/security-check.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/filesystem": "^6.0.2",
+    "@capacitor/share": "^6.0.3",
+    "@capacitor/status-bar": "^6.0.2",
+    "@capgo/capacitor-updater": "^6.17.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.2.0",
+    "adm-zip": "^0.5.16"
+  }
+}

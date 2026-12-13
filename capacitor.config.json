@@ -1,0 +1,33 @@
+{
+  "appId": "pl.rossmann.terenoptima",
+  "appName": "TerenOptima",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "cleartext": false,
+    "allowNavigation": [
+      "router.project-osrm.org",
+      "photon.komoot.io",
+      "nominatim.openstreetmap.org",
+      "server.arcgisonline.com",
+      "*.basemaps.cartocdn.com",
+      "*.tile.openstreetmap.org",
+      "github.com",
+      "*.githubusercontent.com"
+    ]
+  },
+  "android": {
+    "allowMixedContent": false,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": false,
+    "backgroundColor": "#fff8f8"
+  },
+  "plugins": {
+    "CapacitorUpdater": {
+      "autoUpdate": false,
+      "resetWhenUpdate": true,
+      "appReadyTimeout": 10000,
+      "statsUrl": ""
+    }
+  }
+}
