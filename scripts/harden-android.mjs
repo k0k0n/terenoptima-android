@@ -19,9 +19,10 @@ if (!fs.existsSync(appDir)) {
   process.exit(1);
 }
 
-// 0. Podbij Android SDK do 35 oraz AGP 8.6.1 + Gradle 8.7 (wymagane przez androidx.work 2.10+)
+// 0. SDK (minSdk=24, compileSdk/targetSdk=35) + AGP 8.6.1 + Gradle 8.7
 if (fs.existsSync(variablesGradlePath)) {
   let vars = fs.readFileSync(variablesGradlePath, 'utf8');
+  vars = vars.replace(/minSdkVersion\s*=\s*\d+/, 'minSdkVersion = 24');
   vars = vars.replace(/compileSdkVersion\s*=\s*\d+/, 'compileSdkVersion = 35');
   vars = vars.replace(/targetSdkVersion\s*=\s*\d+/, 'targetSdkVersion = 35');
   fs.writeFileSync(variablesGradlePath, vars, 'utf8');
@@ -36,7 +37,7 @@ if (fs.existsSync(wrapperPropsPath)) {
   wProps = wProps.replace(/gradle-[0-9.]+-(all|bin)\.zip/, 'gradle-8.7-all.zip');
   fs.writeFileSync(wrapperPropsPath, wProps, 'utf8');
 }
-console.log('[OK] Ustawiono compileSdk/targetSdk = 35, AGP 8.6.1 oraz Gradle 8.7');
+console.log('[OK] Ustawiono minSdk=24, compileSdk/targetSdk=35, AGP 8.6.1 oraz Gradle 8.7');
 
 // 1. network_security_config.xml & data_extraction_rules.xml
 const xmlDir = path.join(resDir, 'xml');
@@ -100,7 +101,7 @@ if (!manifest.includes('android.webkit.WebView.EnableSafeBrowsing')) {
 fs.writeFileSync(manifestPath, manifest, 'utf8');
 console.log('[OK] Utwardzono AndroidManifest.xml + network_security_config.xml + data_extraction_rules.xml');
 
-// 3. Hardened MainActivity.java
+// 3. Hardened MainActivity.java (public onCreate + public onStart, kompatybilne z BridgeActivity i Java 17)
 const javaMainPath = path.join(appDir, 'src', 'main', 'java', 'pl', 'rossmann', 'terenoptima', 'MainActivity.java');
 fs.mkdirSync(path.dirname(javaMainPath), { recursive: true });
 
@@ -121,14 +122,23 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
+    public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 ${flagSecureBlock}
         boolean isDebuggable = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(isDebuggable);
+        hardenWebView();
+    }
 
-        if (this.bridge != null && this.bridge.getWebView() != null) {
-            WebSettings settings = this.bridge.getWebView().getSettings();
+    @Override
+    public void onStart() {
+        super.onStart();
+        hardenWebView();
+    }
+
+    private void hardenWebView() {
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            WebSettings settings = getBridge().getWebView().getSettings();
             settings.setAllowFileAccess(false);
             settings.setAllowContentAccess(false);
             settings.setAllowFileAccessFromFileURLs(false);
@@ -208,7 +218,7 @@ if (!existingPg.includes('TerenOptima Capacitor')) {
 }
 console.log('[OK] Zaktualizowano proguard-rules.pro');
 
-// 6. Copy launcher icons
+// 6. Copy launcher icons + clean adaptive icon XML (bez kolizji zasobów)
 const srcIconsRoot = path.join(root, 'resources', 'android');
 if (fs.existsSync(srcIconsRoot)) {
   for (const dirName of fs.readdirSync(srcIconsRoot)) {
@@ -220,12 +230,28 @@ if (fs.existsSync(srcIconsRoot)) {
       fs.copyFileSync(path.join(srcSub, fileName), path.join(dstSub, fileName));
     }
   }
+
   const valuesDir = path.join(resDir, 'values');
   fs.mkdirSync(valuesDir, { recursive: true });
-  fs.writeFileSync(
-    path.join(valuesDir, 'ic_launcher_background.xml'),
-    `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FFFFFF</color>\n</resources>\n`,
-    'utf8'
-  );
-  console.log('[OK] Wgrano ikony TerenOptima (mdpi..xxxhdpi + adaptive background #FFFFFF)');
+  const colorsPath = path.join(valuesDir, 'colors.xml');
+  const hasInColors = fs.existsSync(colorsPath) && fs.readFileSync(colorsPath, 'utf8').includes('ic_launcher_background');
+  if (!hasInColors) {
+    fs.writeFileSync(
+      path.join(valuesDir, 'ic_launcher_background.xml'),
+      `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#FFFFFF</color>\n</resources>\n`,
+      'utf8'
+    );
+  }
+
+  const anydpiDir = path.join(resDir, 'mipmap-anydpi-v26');
+  fs.mkdirSync(anydpiDir, { recursive: true });
+  const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@color/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+`;
+  fs.writeFileSync(path.join(anydpiDir, 'ic_launcher.xml'), adaptiveXml, 'utf8');
+  fs.writeFileSync(path.join(anydpiDir, 'ic_launcher_round.xml'), adaptiveXml, 'utf8');
+  console.log('[OK] Wgrano ikony TerenOptima (mdpi..xxxhdpi + adaptive icon #FFFFFF)');
 }
