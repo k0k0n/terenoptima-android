@@ -1,7 +1,7 @@
 {
-  "name": "TerenOptima v9.5.7",
+  "name": "TerenOptima v9.5.8",
   "short_name": "TerenOptima",
-  "description": "TerenOptima v9.5.7",
+  "description": "TerenOptima v9.5.8",
   "id": "./index.html",
   "start_url": "./index.html",
   "scope": "./",
