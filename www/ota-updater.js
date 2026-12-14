@@ -22,11 +22,16 @@
   var Plugins = (window.Capacitor && window.Capacitor.Plugins) || {};
   var Updater = Plugins.CapacitorUpdater;
 
-  // KRYTYCZNE: potwierdź gotowość aplikacji dla mechanizmu auto-rollback
-  if (isNativeAndroid() && Updater && typeof Updater.notifyAppReady === 'function') {
-    try {
-      Updater.notifyAppReady();
-    } catch (e) {}
+  // KRYTYCZNE: potwierdź gotowość dopiero po poprawnym starcie głównego skryptu (chroni przed błędnym OTA przez auto-rollback!)
+  var appReadyNotified = false;
+  function notifyMainAppReady() {
+    if (appReadyNotified) return;
+    if (isNativeAndroid() && Updater && typeof Updater.notifyAppReady === 'function') {
+      try {
+        Updater.notifyAppReady();
+        appReadyNotified = true;
+      } catch (e) {}
+    }
   }
 
   var otaConfig = null;
@@ -181,7 +186,7 @@
     var secEl = document.getElementById('otaSecurityStatus');
     var rbBtn = document.getElementById('btnOtaRollback');
 
-    var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.6';
+    var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.7';
     var rawActive = currentInfo.bundleVersion || (otaConfig && otaConfig.appVersion) || appVer;
     var activeVer = cmpSemver(appVer, rawActive) > 0 ? appVer : rawActive;
     if (badge) badge.textContent = 'v' + activeVer;
@@ -258,7 +263,7 @@
         return;
       }
 
-      var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.6';
+      var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.7';
       var rawLocal = currentInfo.bundleVersion || otaConfig.appVersion || appVer;
       var localVer = cmpSemver(appVer, rawLocal) > 0 ? appVer : rawLocal;
       if (cmpSemver(manifest.version, localVer) <= 0) {
@@ -379,6 +384,8 @@
 
   window.TerenOptimaOTA = {
     check: checkForOtaUpdate,
-    rollback: rollbackToBuiltin
+    rollback: rollbackToBuiltin,
+    notifyReady: notifyMainAppReady
   };
+  if (window.__TERENOPTIMA_BOOT_OK__) notifyMainAppReady();
 })();
