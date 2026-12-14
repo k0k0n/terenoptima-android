@@ -1,11 +1,12 @@
 /* ==========================================================================
-   TerenOptima — Bezpieczny Moduł Aktualizacji OTA (Capacitor Updater + Self-Hosted)
+   TerenOptima — Bezpieczny Moduł Aktualizacji OTA (Capacitor Updater + iOS 18 UI)
    1. Natychmiast po starcie wywołuje notifyAppReady() — jeśli nowa paczka OTA
       się nie uruchomi w 10 s, natywny kod automatycznie cofa do poprzedniej wersji.
    2. Pobiera ota-manifest.json wyłącznie po HTTPS z dozwolonej listy hostów.
    3. Jeśli w ota-config.json skonfigurowano klucz publiczny ECDSA P-256,
       weryfikuje podpis kryptograficzny manifestu przez Web Crypto API.
    4. Przekazuje SHA-256 checksum do natywnego @capgo/capacitor-updater przed rozpakowaniem.
+   5. Wszystkie komunikaty i potwierdzenia używają natywnego modala iOS 18 (zero okien Android).
    ========================================================================== */
 (function () {
   'use strict';
@@ -104,17 +105,39 @@
     if (el) el.textContent = txt;
   }
 
-  function showOtaToast(msg, bg) {
+  function showOtaToast(msg, type) {
+    if (window.TerenOptimaUI && typeof window.TerenOptimaUI.toast === 'function') {
+      window.TerenOptimaUI.toast(msg, type || '');
+      return;
+    }
     try {
       var cont = document.getElementById('toastContainer');
       if (!cont) return;
       var el = document.createElement('div');
-      el.className = 'toast';
-      if (bg) el.style.background = bg;
+      el.className = 'toast' + (type ? (' ' + type) : '');
       el.textContent = msg;
       cont.appendChild(el);
       setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 4200);
     } catch (e) {}
+  }
+
+  async function iosConfirm(opts, fallbackText) {
+    if (window.TerenOptimaUI && typeof window.TerenOptimaUI.confirm === 'function') {
+      return await window.TerenOptimaUI.confirm(opts);
+    }
+    return window.confirm(fallbackText || (opts && opts.message) || 'Kontynuować?');
+  }
+
+  function showOtaProgress(title, message, badge) {
+    if (window.TerenOptimaUI && typeof window.TerenOptimaUI.showProgress === 'function') {
+      window.TerenOptimaUI.showProgress(title, message, badge);
+    }
+  }
+
+  function hideOtaProgress() {
+    if (window.TerenOptimaUI && typeof window.TerenOptimaUI.hideProgress === 'function') {
+      window.TerenOptimaUI.hideProgress();
+    }
   }
 
   async function loadConfigAndInfo() {
@@ -173,7 +196,7 @@
 
   async function checkForOtaUpdate(interactive) {
     if (!isNativeAndroid() || !Updater) {
-      if (interactive) showOtaToast('Aktualizacje OTA działają w natywnej aplikacji Android.', '#9c5200');
+      if (interactive) showOtaToast('Aktualizacje OTA działają w natywnej aplikacji Android.', 'warn');
       return;
     }
     if (!otaConfig) await loadConfigAndInfo();
@@ -181,12 +204,12 @@
     var url = otaConfig && otaConfig.manifestUrl;
     if (!url) {
       setStatus('Brak skonfigurowanego URL manifestu OTA (ota-config.json).');
-      if (interactive) showOtaToast('Skonfiguruj manifestUrl w ota-config.json lub zbuduj APK przez GitHub Actions.', '#9c5200');
+      if (interactive) showOtaToast('Skonfiguruj manifestUrl w ota-config.json lub zbuduj APK przez GitHub Actions.', 'warn');
       return;
     }
     if (!isUrlAllowed(url, otaConfig.allowlistedHosts)) {
       setStatus('Zablokowano niedozwolony adres OTA (wymagany HTTPS z białej listy).');
-      if (interactive) showOtaToast('Odrzucono adres OTA spoza białej listy HTTPS.', '#b30025');
+      if (interactive) showOtaToast('Odrzucono adres OTA spoza białej listy HTTPS.', 'error');
       return;
     }
 
@@ -217,26 +240,51 @@
       // Sprawdź minimalną wersję natywnego APK
       if (manifest.minNativeVersion && cmpSemver(currentInfo.native, manifest.minNativeVersion) < 0) {
         setStatus('Wymagana aktualizacja pliku APK do v' + manifest.minNativeVersion);
-        if (interactive) showOtaToast('Ta aktualizacja wymaga nowszego pliku APK (v' + manifest.minNativeVersion + ').', '#9c5200');
+        if (interactive) {
+          if (window.TerenOptimaUI && typeof window.TerenOptimaUI.alert === 'function') {
+            await window.TerenOptimaUI.alert({
+              icon: '📦',
+              title: 'Wymagana nowsza wersja APK',
+              badge: 'Min. APK v' + manifest.minNativeVersion,
+              message: 'Ta aktualizacja wymaga zainstalowania nowszego pliku APK aplikacji TerenOptima.',
+              confirmText: 'OK'
+            });
+          } else {
+            showOtaToast('Ta aktualizacja wymaga nowszego pliku APK (v' + manifest.minNativeVersion + ').', 'warn');
+          }
+        }
         return;
       }
 
       var localVer = currentInfo.bundleVersion || otaConfig.appVersion || '8.3.0';
       if (cmpSemver(manifest.version, localVer) <= 0) {
         setStatus('Masz najnowszą wersję (v' + localVer + ').');
-        if (interactive) showOtaToast('TerenOptima jest aktualna (v' + localVer + ').', '#137333');
+        if (interactive) showOtaToast('TerenOptima jest aktualna (v' + localVer + ').', 'success');
         return;
       }
 
-      var msg = 'Dostępna aktualizacja OTA v' + manifest.version + (manifest.notes ? ('\n\nZmiany: ' + manifest.notes) : '') + '\n\nPobrać i zainstalować teraz? (Dane i projekty pozostaną bezpieczne)';
-      var proceed = interactive ? window.confirm(msg) : window.confirm(msg);
+      var fallbackMsg = 'Dostępna aktualizacja OTA v' + manifest.version + (manifest.notes ? ('\n\nZmiany: ' + manifest.notes) : '') + '\n\nPobrać i zainstalować teraz? (Dane i projekty pozostaną bezpieczne)';
+      var proceed = await iosConfirm({
+        icon: '✨',
+        title: 'Aktualizacja TerenOptima',
+        badge: 'v' + localVer + ' → v' + manifest.version,
+        message: 'Nowa wersja jest gotowa do instalacji. Twoje projekty, trasy OSRM i ustawienia pozostaną bezpieczne.',
+        notes: manifest.notes || '',
+        confirmText: 'Zainstaluj teraz',
+        cancelText: 'Później'
+      }, fallbackMsg);
+
       if (!proceed) {
         setStatus('Dostępna wersja v' + manifest.version + ' (odłożono).');
         return;
       }
 
       setStatus('Pobieranie i weryfikacja SHA-256 pakietu v' + manifest.version + '...');
-      showOtaToast('Pobieranie aktualizacji v' + manifest.version + '...', '#2f2526');
+      showOtaProgress(
+        'Pobieranie aktualizacji',
+        'Pobieranie pakietu i weryfikacja sumy kontrolnej SHA-256...',
+        'v' + manifest.version
+      );
 
       var downloaded = await Updater.download({
         url: manifest.url,
@@ -249,6 +297,11 @@
       }
 
       setStatus('Instalacja v' + manifest.version + '...');
+      showOtaProgress(
+        'Instalowanie aktualizacji',
+        'Trwa przełączanie pakietu i ponowne uruchamianie aplikacji...',
+        'v' + manifest.version
+      );
       await Updater.set({ id: downloaded.id });
       if (typeof Updater.reload === 'function') {
         await Updater.reload();
@@ -256,19 +309,31 @@
         window.location.reload();
       }
     } catch (err) {
+      hideOtaProgress();
       var errMsg = String(err && err.message || err);
       setStatus('Błąd OTA: ' + errMsg);
-      if (interactive) showOtaToast('OTA: ' + errMsg, '#b30025');
+      if (interactive) showOtaToast('OTA: ' + errMsg, 'error');
     }
   }
 
   async function rollbackToBuiltin() {
     if (!Updater || typeof Updater.reset !== 'function') return;
-    if (!window.confirm('Przywrócić wbudowaną wersję aplikacji z pliku APK?')) return;
+    var okRb = await iosConfirm({
+      icon: '↩️',
+      title: 'Cofnąć do wersji APK?',
+      badge: 'Wbudowane APK v' + currentInfo.native,
+      message: 'Aplikacja wróci do pierwotnej wersji z pliku instalacyjnego APK. Zapisane projekty pozostaną nienaruszone.',
+      confirmText: 'Przywróć APK',
+      cancelText: 'Anuluj',
+      destructive: true
+    }, 'Przywrócić wbudowaną wersję aplikacji z pliku APK?');
+    if (!okRb) return;
     try {
+      showOtaProgress('Przywracanie wersji APK', 'Trwa cofanie pakietu OTA...', 'v' + currentInfo.native);
       await Updater.reset();
     } catch (e) {
-      showOtaToast('Nie udało się cofnąć wersji: ' + String(e && e.message || e), '#b30025');
+      hideOtaProgress();
+      showOtaToast('Nie udało się cofnąć wersji: ' + String(e && e.message || e), 'error');
     }
   }
 
