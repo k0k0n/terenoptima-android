@@ -84,3 +84,92 @@ jobs:
           name: TerenOptima-OTA-v${{ github.event.inputs.ota_version }}
           path: dist-ota/
           retention-days: 30
+
+      - name: Publikuj PWA do folderu docs (iPhone / Android / Laptop)
+        env:
+          OTA_VERSION: ${{ github.event.inputs.ota_version }}
+          OTA_NOTES: ${{ github.event.inputs.release_notes }}
+        run: |
+          set -euo pipefail
+          test -d docs || { echo "Brak folderu docs/ w repozytorium"; exit 1; }
+
+          ZIP_PATH="dist-ota/terenoptima-ota-v${OTA_VERSION}.zip"
+          test -f "$ZIP_PATH" || { echo "Brak paczki $ZIP_PATH"; exit 1; }
+
+          rm -rf /tmp/pwa-stage
+          mkdir -p /tmp/pwa-stage
+          unzip -q "$ZIP_PATH" -d /tmp/pwa-stage
+
+          # Skopiuj nowy index.html oraz zaktualizuj wersję PWA, Service Worker i meta-dane
+          python3 - <<'EOF'
+          import datetime, json, os, re
+
+          ver = (os.environ.get("OTA_VERSION") or "").strip().lstrip("v")
+          notes = (os.environ.get("OTA_NOTES") or f"TerenOptima v{ver}").strip()
+          if not ver:
+              raise SystemExit("Brak numeru wersji OTA_VERSION")
+
+          src_html = "/tmp/pwa-stage/index.html"
+          dst_html = "docs/index.html"
+          with open(src_html, "r", encoding="utf-8") as f:
+              html = f.read()
+
+          # Upewnij się, że PWA używa pwa-runtime.js zamiast android-bridge/ota-updater i ma obsługę safe-area
+          html = re.sub(
+              r'\s*<script src="android-bridge\.js"></script>\s*<script src="ota-updater\.js"></script>',
+              '\n  <script src="./pwa-runtime.js"></script>',
+              html
+          )
+          if 'src="./pwa-runtime.js"' not in html:
+              html = re.sub(
+                  r'(\s*<script>\s*\(\s*function\s*\(\s*\)\s*\{\s*[\'"]use strict[\'"];)',
+                  r'\n  <script src="./pwa-runtime.js"></script>\1',
+                  html,
+                  count=1
+              )
+          if 'rel="manifest"' not in html:
+              pwa_tags = (
+                  '\n  <meta name="apple-mobile-web-app-capable" content="yes" />'
+                  '\n  <meta name="mobile-web-app-capable" content="yes" />'
+                  '\n  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />'
+                  '\n  <meta name="apple-mobile-web-app-title" content="TerenOptima" />'
+                  '\n  <link rel="manifest" href="./manifest.json" />'
+              )
+              html = html.replace('<meta name="theme-color" content="#c8002e" />', '<meta name="theme-color" content="#c8002e" />' + pwa_tags, 1)
+
+          with open(dst_html, "w", encoding="utf-8") as f:
+              f.write(html)
+
+          # Aktualizacja Service Workera (nowy cache pod każdą wersję)
+          sw_path = "docs/sw.js"
+          if os.path.exists(sw_path):
+              with open(sw_path, "r", encoding="utf-8") as f:
+                  sw = f.read()
+              sw = re.sub(r"terenoptima-pwa-v[0-9.]+", f"terenoptima-pwa-v{ver}", sw)
+              with open(sw_path, "w", encoding="utf-8") as f:
+                  f.write(sw)
+
+          # Aktualizacja manifest.json (czysta nazwa z wersją)
+          man_path = "docs/manifest.json"
+          if os.path.exists(man_path):
+              with open(man_path, "r", encoding="utf-8") as f:
+                  man = json.load(f)
+              man["name"] = f"TerenOptima v{ver}"
+              man["short_name"] = "TerenOptima"
+              man["description"] = f"TerenOptima v{ver}"
+              with open(man_path, "w", encoding="utf-8") as f:
+                  json.dump(man, f, ensure_ascii=False, indent=2)
+
+          # Aktualizacja version.json dla wykrywania aktualizacji PWA
+          with open("docs/version.json", "w", encoding="utf-8") as f:
+              json.dump({
+                  "version": ver,
+                  "date": datetime.date.today().isoformat(),
+                  "notes": notes
+              }, f, ensure_ascii=False, indent=2)
+          EOF
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/
+          git diff --cached --quiet || (git commit -m "PWA v${OTA_VERSION}" && git push origin HEAD:main)
