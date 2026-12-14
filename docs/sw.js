@@ -3,7 +3,7 @@
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'terenoptima-pwa-v9.5.6';
+var CACHE_NAME = 'terenoptima-pwa-v9.5.7';
 var CORE_ASSETS = [
   './',
   './index.html',
