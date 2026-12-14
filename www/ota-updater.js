@@ -186,7 +186,7 @@
     var secEl = document.getElementById('otaSecurityStatus');
     var rbBtn = document.getElementById('btnOtaRollback');
 
-    var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.12';
+    var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.13';
     var rawActive = currentInfo.bundleVersion || (otaConfig && otaConfig.appVersion) || appVer;
     var activeVer = cmpSemver(appVer, rawActive) > 0 ? appVer : rawActive;
     if (badge) badge.textContent = 'v' + activeVer;
@@ -263,7 +263,7 @@
         return;
       }
 
-      var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.12';
+      var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.13';
       var rawLocal = currentInfo.bundleVersion || otaConfig.appVersion || appVer;
       var localVer = cmpSemver(appVer, rawLocal) > 0 ? appVer : rawLocal;
       if (cmpSemver(manifest.version, localVer) <= 0) {
