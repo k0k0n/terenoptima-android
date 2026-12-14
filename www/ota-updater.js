@@ -181,7 +181,9 @@
     var secEl = document.getElementById('otaSecurityStatus');
     var rbBtn = document.getElementById('btnOtaRollback');
 
-    var activeVer = currentInfo.bundleVersion || (otaConfig && otaConfig.appVersion) || '8.3.0';
+    var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.0';
+    var rawActive = currentInfo.bundleVersion || (otaConfig && otaConfig.appVersion) || appVer;
+    var activeVer = cmpSemver(appVer, rawActive) > 0 ? appVer : rawActive;
     if (badge) badge.textContent = 'v' + activeVer;
     if (natEl) natEl.textContent = 'v' + currentInfo.native;
     if (bunEl) bunEl.textContent = currentInfo.bundleId === 'builtin' ? ('wbudowany (v' + activeVer + ')') : ('OTA v' + activeVer);
@@ -256,10 +258,25 @@
         return;
       }
 
-      var localVer = currentInfo.bundleVersion || otaConfig.appVersion || '8.3.0';
+      var appVer = window.TERENOPTIMA_APP_VERSION || '9.5.0';
+      var rawLocal = currentInfo.bundleVersion || otaConfig.appVersion || appVer;
+      var localVer = cmpSemver(appVer, rawLocal) > 0 ? appVer : rawLocal;
       if (cmpSemver(manifest.version, localVer) <= 0) {
         setStatus('Masz najnowszą wersję (v' + localVer + ').');
         if (interactive) showOtaToast('TerenOptima jest aktualna (v' + localVer + ').', 'success');
+        return;
+      }
+
+      if (!interactive && window.TerenOptimaUpdateBanner && typeof window.TerenOptimaUpdateBanner.show === 'function') {
+        setStatus('Dostępna aktualizacja v' + manifest.version + '!');
+        window.TerenOptimaUpdateBanner.show({
+          version: String(manifest.version),
+          localVersion: localVer,
+          notes: manifest.notes || '',
+          url: manifest.url || '',
+          mode: 'ota',
+          onInstall: function () { return checkForOtaUpdate(true); }
+        });
         return;
       }
 
@@ -276,6 +293,16 @@
 
       if (!proceed) {
         setStatus('Dostępna wersja v' + manifest.version + ' (odłożono).');
+        if (window.TerenOptimaUpdateBanner && typeof window.TerenOptimaUpdateBanner.show === 'function') {
+          window.TerenOptimaUpdateBanner.show({
+            version: String(manifest.version),
+            localVersion: localVer,
+            notes: manifest.notes || '',
+            url: manifest.url || '',
+            mode: 'ota',
+            onInstall: function () { return checkForOtaUpdate(true); }
+          });
+        }
         return;
       }
 
