@@ -1,5 +1,5 @@
 {
-  "version": "9.6.0",
+  "version": "9.6.1",
   "date": "2026-12-15",
-  "notes": "• 📅 Symulator inwestycji (Dziś → +12 mies.): podgląd przyszłych otwarć ★, remontów/modernizacji 🔧 i zamknięć ✕ (automatycznie pomija daty historyczne). • 🗺️ Przyszłe granice stref: przerywany obrys po zmianach, filtr „Tylko ★” oraz przeliczanie KPI, optymalizatora i kosztów PLN na wybrany horyzont. • 🏷️ Tryb White-Label + auto-skróty: neutralne nazwy na starcie i automatyczne etykiety z nagłówków Excela (zapisywane wyłącznie lokalnie). • 🔄 Wspólny silnik PWA + Android OTA: szybsze i spójne aktualizacje na telefonie i komputerze."
+  "notes": "Aktualizacja interfejsu i funkcji TerenOptima"
 }
