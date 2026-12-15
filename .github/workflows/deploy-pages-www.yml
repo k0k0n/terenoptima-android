@@ -1,0 +1,49 @@
+name: Deploy PWA from www
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "www/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify www version consistency
+        run: |
+          VER_JSON=$(node -e "console.log(JSON.parse(require('fs').readFileSync('www/version.json','utf8')).version)")
+          VER_HTML=$(grep -oE "APP_VERSION = '[0-9]+\.[0-9]+\.[0-9]+'" www/index.html | head -n1 | cut -d"'" -f2)
+          echo "version.json=$VER_JSON | index.html=$VER_HTML"
+          if [ "$VER_JSON" != "$VER_HTML" ]; then
+            echo "BLAD: Rozjazd wersji miedzy www/version.json ($VER_JSON) a www/index.html ($VER_HTML)!"
+            exit 1
+          fi
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload www artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "www"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
