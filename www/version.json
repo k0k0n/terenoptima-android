@@ -1,0 +1,5 @@
+{
+  "version": "9.6.0",
+  "date": "2026-12-15",
+  "notes": "Jednolita paczka (PWA + Android OTA + Laptop), pełny tryb White-Label z automatycznym generowaniem skrótów z nagłówków Excela oraz symulator horyzontu czasowego inwestycji (otwarcia ★, remonty/rozbudowy/refit 🔧, zamknięcia ✕ — tylko daty przyszłe)."
+}
