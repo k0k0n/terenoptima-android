@@ -1,5 +1,5 @@
 /* ==========================================================================
-   TerenOptima v9.6.0 — Moduł PWA (iPhone Safari + Android Chrome/Edge + PC)
+   TerenOptima v9.6.1 — Moduł PWA (iPhone Safari + Android Chrome/Edge + PC)
    - Rejestruje Service Worker z updateViaCache: 'none' (zawsze świeży sw.js)
    - Obsługuje przycisk instalacji (Android / Windows / macOS) i poradę iOS
    - Wymusza pełne ominięcie cache HTTP GitHub Pages przy kliknięciu Aktualizuj
@@ -97,7 +97,7 @@
   }
 
   function updatePwaCardUi() {
-    var appVer = window.TERENOPTIMA_APP_VERSION || '9.6.0';
+    var appVer = window.TERENOPTIMA_APP_VERSION || '9.6.1';
     var natEl = document.getElementById('otaNativeVer');
     var bunEl = document.getElementById('otaBundleVer');
     var secEl = document.getElementById('otaSecurityStatus');
@@ -157,7 +157,7 @@
   }
 
   function showPwaUpdatePrompt(remoteVer, notes, forceShow) {
-    var localVer = window.TERENOPTIMA_APP_VERSION || '9.6.0';
+    var localVer = window.TERENOPTIMA_APP_VERSION || '9.6.1';
     var verTxt = remoteVer || 'nowa';
     if (remoteVer && remoteVer !== 'nowa') pendingTargetVersion = String(remoteVer);
     setStatus('Dostępna aktualizacja PWA v' + verTxt + '!');
@@ -179,7 +179,7 @@
       if (interactive) toast('Auto-aktualizacja PWA działa po wrzuceniu plików na GitHub Pages (HTTPS).', 'warn');
       return;
     }
-    var localVer = window.TERENOPTIMA_APP_VERSION || '9.6.0';
+    var localVer = window.TERENOPTIMA_APP_VERSION || '9.6.1';
     setStatus('Sprawdzam aktualizację PWA...');
 
     try {
@@ -250,7 +250,7 @@
           }
         });
       });
-      setStatus('Offline aktywny (PWA v' + (window.TERENOPTIMA_APP_VERSION || '9.6.0') + ')');
+      setStatus('Offline aktywny (PWA v' + (window.TERENOPTIMA_APP_VERSION || '9.6.1') + ')');
     }).catch(function () {
       setStatus('Tryb web (bez Service Workera)');
     });

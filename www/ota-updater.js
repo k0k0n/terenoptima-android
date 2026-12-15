@@ -186,12 +186,17 @@
     var secEl = document.getElementById('otaSecurityStatus');
     var rbBtn = document.getElementById('btnOtaRollback');
 
-    var appVer = window.TERENOPTIMA_APP_VERSION || '9.6.0';
+    var appVer = window.TERENOPTIMA_APP_VERSION || '9.6.1';
     var rawActive = currentInfo.bundleVersion || (otaConfig && otaConfig.appVersion) || appVer;
-    var activeVer = cmpSemver(appVer, rawActive) > 0 ? appVer : rawActive;
-    if (badge) badge.textContent = 'v' + activeVer;
+    var verMismatch = (currentInfo.bundleId !== 'builtin' && currentInfo.bundleVersion && cmpSemver(appVer, currentInfo.bundleVersion) !== 0);
+    var activeVer = appVer;
+    if (badge) badge.textContent = verMismatch ? ('v' + appVer + ' (OTA ' + rawActive + ')') : ('v' + activeVer);
     if (natEl) natEl.textContent = 'v' + currentInfo.native;
-    if (bunEl) bunEl.textContent = currentInfo.bundleId === 'builtin' ? ('wbudowany (v' + activeVer + ')') : ('OTA v' + activeVer);
+    if (bunEl) {
+      if (currentInfo.bundleId === 'builtin') bunEl.textContent = 'wbudowany (v' + appVer + ')';
+      else if (verMismatch) bunEl.textContent = 'OTA v' + rawActive + ' (kod v' + appVer + '!)';
+      else bunEl.textContent = 'OTA v' + activeVer;
+    }
     if (secEl) {
       var hasSig = !!(otaConfig && otaConfig.publicKeySpkiBase64);
       secEl.textContent = hasSig ? 'HTTPS + ECDSA P-256 + SHA-256' : 'HTTPS (pinned host) + SHA-256';
@@ -263,7 +268,7 @@
         return;
       }
 
-      var appVer = window.TERENOPTIMA_APP_VERSION || '9.6.0';
+      var appVer = window.TERENOPTIMA_APP_VERSION || '9.6.1';
       var rawLocal = currentInfo.bundleVersion || otaConfig.appVersion || appVer;
       var localVer = cmpSemver(appVer, rawLocal) > 0 ? appVer : rawLocal;
       if (cmpSemver(manifest.version, localVer) <= 0) {

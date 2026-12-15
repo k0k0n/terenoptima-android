@@ -1,5 +1,5 @@
 {
-  "version": "9.6.0",
+  "version": "9.6.1",
   "date": "2026-12-15",
-  "notes": "Jednolita paczka (PWA + Android OTA + Laptop), pełny tryb White-Label z automatycznym generowaniem skrótów z nagłówków Excela oraz symulator horyzontu czasowego inwestycji (otwarcia ★, remonty/rozbudowy/refit 🔧, zamknięcia ✕ — tylko daty przyszłe)."
+  "notes": "• 🏷️ Pełna podmiana skrótów i odmian z Excela we wszystkich zakładkach, wyszukiwarkach, popupach, komunikatach i eksportach.\n• ⇄ Przycisk przenoszenia wtrąceń pokazuje teraz konkretną nazwę docelowego regionu z pliku Excel.\n• 🔄 Cache Service Workera zaktualizowany do v9.6.1 z automatycznym omijaniem cache HTTP."
 }
