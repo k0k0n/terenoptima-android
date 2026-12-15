@@ -1,8 +1,8 @@
 /* ==========================================================================
    TerenOptima v9.6.0 — Moduł PWA (iPhone Safari + Android Chrome/Edge + PC)
-   - Rejestruje Service Worker (pełny tryb offline)
+   - Rejestruje Service Worker z updateViaCache: 'none' (zawsze świeży sw.js)
    - Obsługuje przycisk instalacji (Android / Windows / macOS) i poradę iOS
-   - Wykrywa nowe wersje na GitHub Pages i pokazuje baner iOS 18 z 1-kliknięciem
+   - Wymusza pełne ominięcie cache HTTP GitHub Pages przy kliknięciu Aktualizuj
    ========================================================================== */
 (function () {
   'use strict';
@@ -18,6 +18,16 @@
   var swReg = null;
   var deferredInstallPrompt = null;
   var reloadingForUpdate = false;
+  var pendingTargetVersion = '';
+
+  // Posprzątaj parametr ?_upd= z paska adresu po udanym przeładowaniu
+  try {
+    if (window.history && typeof window.history.replaceState === 'function' && location.search && location.search.indexOf('_upd=') >= 0) {
+      var cleanUrlObj = new URL(location.href);
+      cleanUrlObj.searchParams.delete('_upd');
+      window.history.replaceState(null, '', cleanUrlObj.pathname + cleanUrlObj.search + cleanUrlObj.hash);
+    }
+  } catch (e) {}
 
   function isStandalone() {
     return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
@@ -49,6 +59,43 @@
     }
   }
 
+  function buildCacheBustedUrl(targetVer) {
+    try {
+      var u = new URL(location.href);
+      u.searchParams.set('_upd', String(targetVer || '') + '-' + Date.now());
+      return u.toString();
+    } catch (e) {
+      var base = location.href.split('?')[0].split('#')[0];
+      return base + '?_upd=' + Date.now();
+    }
+  }
+
+  function hardReloadBypassHttpCache(targetVer) {
+    if (reloadingForUpdate) return;
+    reloadingForUpdate = true;
+    window.location.replace(buildCacheBustedUrl(targetVer || pendingTargetVersion || 'upd'));
+  }
+
+  async function purgePwaCachesOnly() {
+    if (!('caches' in window)) return;
+    try {
+      var keys = await caches.keys();
+      await Promise.all(keys.map(function (k) {
+        if (k.indexOf('terenoptima-pwa-') === 0) return caches.delete(k);
+      }));
+    } catch (e) {}
+  }
+
+  async function fetchRemoteVersionMeta() {
+    try {
+      var resp = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
+      if (!resp.ok) return null;
+      return await resp.json();
+    } catch (e) {
+      return null;
+    }
+  }
+
   function updatePwaCardUi() {
     var appVer = window.TERENOPTIMA_APP_VERSION || '9.6.0';
     var natEl = document.getElementById('otaNativeVer');
@@ -69,45 +116,59 @@
     }
   }
 
-  async function applyWaitingUpdate() {
+  async function applyWaitingUpdate(targetVer) {
+    if (targetVer) pendingTargetVersion = String(targetVer);
     if (window.TerenOptimaUI && typeof window.TerenOptimaUI.showProgress === 'function') {
-      window.TerenOptimaUI.showProgress('Aktualizowanie TerenOptima', 'Trwa przełączanie na nową wersję PWA (Twoje projekty zostają bezpieczne)...', 'PWA');
+      window.TerenOptimaUI.showProgress('Aktualizowanie TerenOptima', 'Czyszczenie starego cache PWA i pobieranie nowej wersji (projekty w IndexedDB zostają bezpieczne)...', 'PWA');
     }
     try {
+      // 1. Zawsze usuń stare paczki Cache Storage (IndexedDB pozostaje nietknięte!)
+      await purgePwaCachesOnly();
+
+      // 2. Jeśli czeka już nowy Service Worker — aktywuj go i przeładuj z ominięciem cache HTTP
       if (swReg && swReg.waiting) {
         swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
         setTimeout(function () {
-          if (!reloadingForUpdate) window.location.reload();
-        }, 1200);
+          hardReloadBypassHttpCache(pendingTargetVersion);
+        }, 900);
         return;
       }
-      if ('caches' in window) {
-        var keys = await caches.keys();
-        await Promise.all(keys.map(function (k) {
-          if (k.indexOf('terenoptima-pwa-') === 0) return caches.delete(k);
-        }));
-      }
+
+      // 3. Spróbuj wymusić sprawdzenie nowego sw.js
       if (swReg) {
         try { await swReg.update(); } catch (e) {}
+        if (swReg.waiting) {
+          swReg.waiting.postMessage({ type: 'SKIP_WAITING' });
+          setTimeout(function () {
+            hardReloadBypassHttpCache(pendingTargetVersion);
+          }, 900);
+          return;
+        }
+        // Jeśli przeglądarka nadal trzyma stary worker (np. GitHub Pages jeszcze propaguje albo brak waiting),
+        // wyrejestruj stary worker, żeby przeładowanie pobrało świeży index.html prosto z sieci
+        try { await swReg.unregister(); } catch (e) {}
       }
-      window.location.reload();
+
+      // 4. Przeładuj z unikalnym parametrem ?_upd= omijającym 10-min cache HTTP GitHub Pages
+      hardReloadBypassHttpCache(pendingTargetVersion);
     } catch (e) {
-      window.location.reload();
+      hardReloadBypassHttpCache(pendingTargetVersion);
     }
   }
 
   function showPwaUpdatePrompt(remoteVer, notes, forceShow) {
     var localVer = window.TERENOPTIMA_APP_VERSION || '9.6.0';
     var verTxt = remoteVer || 'nowa';
+    if (remoteVer && remoteVer !== 'nowa') pendingTargetVersion = String(remoteVer);
     setStatus('Dostępna aktualizacja PWA v' + verTxt + '!');
     if (window.TerenOptimaUpdateBanner && typeof window.TerenOptimaUpdateBanner.show === 'function') {
       window.TerenOptimaUpdateBanner.show({
         version: verTxt,
         localVersion: localVer,
-        notes: notes || 'Nowa wersja TerenOptima jest gotowa. Kliknij Aktualizuj, aby przeładować aplikację (dane w pamięci pozostaną bezpieczne).',
+        notes: notes || 'Nowa wersja TerenOptima jest gotowa. Kliknij Aktualizuj, aby pobrać najnowsze pliki (dane w pamięci pozostaną bezpieczne).',
         mode: 'ota',
         forceShow: !!forceShow,
-        onInstall: applyWaitingUpdate
+        onInstall: function () { return applyWaitingUpdate(remoteVer); }
       });
     }
   }
@@ -122,44 +183,33 @@
     setStatus('Sprawdzam aktualizację PWA...');
 
     try {
-      if (swReg) {
-        try { await swReg.update(); } catch (e) {}
-      }
-      if (swReg && swReg.waiting) {
-        showPwaUpdatePrompt('nowa', 'Pobrano w tle nowszy pakiet TerenOptima.', !!interactive);
+      var swUpdatePromise = (swReg && typeof swReg.update === 'function')
+        ? swReg.update().catch(function () {})
+        : Promise.resolve();
+      var meta = await fetchRemoteVersionMeta();
+      await swUpdatePromise;
+
+      var hasNewerVer = !!(meta && meta.version && cmpVer(meta.version, localVer) > 0);
+      var hasWaitingSw = !!(swReg && swReg.waiting);
+
+      if (hasNewerVer || hasWaitingSw) {
+        var verStr = (meta && meta.version) ? String(meta.version) : 'nowa';
+        var notesStr = (meta && meta.notes) ? String(meta.notes) : 'Nowszy pakiet TerenOptima jest gotowy do uruchomienia.';
+        showPwaUpdatePrompt(verStr, notesStr, !!interactive);
+
         if (interactive && window.TerenOptimaUI && typeof window.TerenOptimaUI.confirm === 'function') {
-          var goSw = await window.TerenOptimaUI.confirm({
+          var goUpd = await window.TerenOptimaUI.confirm({
             icon: '✨',
-            title: 'Aktualizacja gotowa',
-            badge: 'PWA Update',
-            message: 'Nowsza wersja TerenOptima została już pobrana. Przeładować aplikację teraz? Twoje projekty i cache tras pozostaną bezpieczne.',
+            title: hasNewerVer ? ('Dostępna aktualizacja v' + verStr) : 'Aktualizacja gotowa',
+            badge: hasNewerVer ? ('v' + localVer + ' → v' + verStr) : 'PWA Update',
+            message: 'Nowa wersja TerenOptima jest dostępna na serwerze. Zaktualizować aplikację teraz? Twoje projekty i cache tras pozostaną bezpieczne.',
+            notes: notesStr,
             confirmText: 'Aktualizuj teraz',
             cancelText: 'Później'
           });
-          if (goSw) await applyWaitingUpdate();
+          if (goUpd) await applyWaitingUpdate(verStr);
         }
         return;
-      }
-
-      var resp = await fetch('./version.json?t=' + Date.now(), { cache: 'no-store' });
-      if (resp.ok) {
-        var meta = await resp.json();
-        if (meta && meta.version && cmpVer(meta.version, localVer) > 0) {
-          showPwaUpdatePrompt(String(meta.version), meta.notes || '', !!interactive);
-          if (interactive && window.TerenOptimaUI && typeof window.TerenOptimaUI.confirm === 'function') {
-            var goVer = await window.TerenOptimaUI.confirm({
-              icon: '✨',
-              title: 'Dostępna aktualizacja v' + meta.version,
-              badge: 'v' + localVer + ' → v' + meta.version,
-              message: 'Na serwerze jest nowsza wersja TerenOptima. Zaktualizować aplikację teraz? Twoje projekty pozostaną bezpieczne.',
-              notes: meta.notes || '',
-              confirmText: 'Aktualizuj teraz',
-              cancelText: 'Później'
-            });
-            if (goVer) await applyWaitingUpdate();
-          }
-          return;
-        }
       }
 
       setStatus('Masz najnowszą wersję PWA (v' + localVer + ').');
@@ -174,29 +224,29 @@
     if (!isHostedPwa || !('serviceWorker' in navigator)) return;
 
     navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (reloadingForUpdate) return;
-      reloadingForUpdate = true;
-      window.location.reload();
+      hardReloadBypassHttpCache(pendingTargetVersion || 'sw');
     });
 
-    navigator.serviceWorker.register('./sw.js', { scope: './' }).then(function (reg) {
+    // updateViaCache: 'none' wymusza sprawdzanie sw.js bez 10-min cache HTTP przeglądarki
+    navigator.serviceWorker.register('./sw.js', { scope: './', updateViaCache: 'none' }).then(function (reg) {
       swReg = reg;
       if (reg.waiting) {
-        showPwaUpdatePrompt('nowa', 'Nowa wersja TerenOptima czeka na uruchomienie.', false);
+        fetchRemoteVersionMeta().then(function (meta) {
+          var v = (meta && meta.version) ? String(meta.version) : 'nowa';
+          var n = (meta && meta.notes) ? meta.notes : 'Nowa wersja TerenOptima czeka na uruchomienie.';
+          showPwaUpdatePrompt(v, n, false);
+        });
       }
       reg.addEventListener('updatefound', function () {
         var nw = reg.installing;
         if (!nw) return;
         nw.addEventListener('statechange', function () {
           if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            fetch('./version.json?t=' + Date.now(), { cache: 'no-store' })
-              .then(function (r) { return r.ok ? r.json() : null; })
-              .catch(function () { return null; })
-              .then(function (meta) {
-                var v = (meta && meta.version) ? String(meta.version) : 'nowa';
-                var n = (meta && meta.notes) ? meta.notes : 'Nowa wersja TerenOptima została pobrana w tle.';
-                showPwaUpdatePrompt(v, n, false);
-              });
+            fetchRemoteVersionMeta().then(function (meta) {
+              var v = (meta && meta.version) ? String(meta.version) : 'nowa';
+              var n = (meta && meta.notes) ? meta.notes : 'Nowa wersja TerenOptima została pobrana w tle.';
+              showPwaUpdatePrompt(v, n, false);
+            });
           }
         });
       });
