@@ -1,5 +1,5 @@
 {
-  "version": "9.6.1",
+  "version": "9.6.2",
   "date": "2026-12-15",
-  "notes": "• 🏷️ Pełna podmiana skrótów i odmian z Excela we wszystkich zakładkach, wyszukiwarkach, popupach, komunikatach i eksportach.\n• ⇄ Przycisk przenoszenia wtrąceń pokazuje teraz konkretną nazwę docelowego regionu z pliku Excel.\n• 🔄 Cache Service Workera zaktualizowany do v9.6.1 z automatycznym omijaniem cache HTTP."
+  "notes": "• 🎯 Potencjalny Wakat (nowy silnik): wykrywa realne białe plamy, czas jazdy, noclegi i koszty PLN — bez sztucznego premiowania gęstych aglomeracji.\n• 🛣️ Propozycje punktów po drodze (OSRM Table + korytarz trasy): prawdziwe drogowe nadkładki +km / +min ze zjazdem z trasy, limit objazdu (≤25 km / ≤25 min) i pełna widoczność przy długich nazwach miast.\n• 🔄 Wspólna paczka dla PWA i Android OTA (zachowane pełne CSP)."
 }
