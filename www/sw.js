@@ -1,9 +1,9 @@
 /* ==========================================================================
-   TerenOptima v9.6.2 — Service Worker (PWA Offline + Omijanie Cache HTTP)
+   TerenOptima v9.7.0 — Service Worker (PWA Offline + Omijanie Cache HTTP)
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'terenoptima-pwa-v9.6.2';
+var CACHE_NAME = 'terenoptima-pwa-v9.7.0';
 var REQUIRED_CORE = [
   './index.html',
   './pwa-runtime.js',

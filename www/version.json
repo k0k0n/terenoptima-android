@@ -1,5 +1,5 @@
 {
-  "version": "9.6.2",
-  "date": "2026-12-15",
-  "notes": "• 🎯 Potencjalny Wakat (nowy silnik): wykrywa realne białe plamy, czas jazdy, noclegi i koszty PLN — bez sztucznego premiowania gęstych aglomeracji.\n• 🛣️ Propozycje punktów po drodze (OSRM Table + korytarz trasy): prawdziwe drogowe nadkładki +km / +min ze zjazdem z trasy, limit objazdu (≤25 km / ≤25 min) i pełna widoczność przy długich nazwach miast.\n• 🔄 Wspólna paczka dla PWA i Android OTA (zachowane pełne CSP)."
+  "version": "9.7.0",
+  "date": "2026-12-16",
+  "notes": "• 🧭 Nowa, czysta nawigacja iOS 18: Ustawienia przeniesione pod ⋮ (osobne okno), Planer Tras jako osobne pływające okno, usunięta zakładka Pkt→S1, porządek w przyciskach OP (tylko + OP i Potencjalny Wakat) oraz przeniesione Miasta OP do Ustawienia → GPS.\n• 👔 Widok OB (DO) rozbudowany o klikalne chipy podległych S1 (KR) ze skokiem na mapę.\n• 🎯 Potencjalny Wakat v2: silnik km/mies. + styk 2–3 sąsiednich OP + edytowalny Bezpieczny limit (domyślnie 160) i mobilny układ kart.\n• 🏢 Optymalizacja z pracą w Centrali (HQ): prawdziwy model korytarza „po drodze” (Dom ↔ Centrala)."
 }
