@@ -1,5 +1,5 @@
 {
-  "version": "9.8.0",
+  "version": "9.8.1",
   "date": "2026-12-16",
-  "notes": "• ⚪ Nowe otwarcia na lekkim Canvasie (zero lagów): na mapie wyświetlają się wyłącznie przyszłe otwarcia i przeniesienia jako biały punkt z czarną obwódką, który po optymalizacji/symulacji przyjmuje kolor przypisanego OP.\n• 📋 Remonty, refity, rozbudowy i zamknięcia nie zmieniają już kropek na mapie ani nie obciążają przeglądarki — wyświetlają się w stopce karty punktu po kliknięciu.\n• ⇄ Przeniesienia (OTWARCIE - PRZENIESIENIE) liczone jako +0 netto w bilansie sieci (zastępują dotychczasowy adres punktu w horyzoncie)."
+  "notes": "• 🖱️ Naprawione klikanie i najeżdżanie na zwykłe punkty po wgraniu pliku inwestycji — planowane otwarcia rysują się teraz na wspólnym silniku Canvas ze zwykłymi punktami (na wierzchu, ale bez blokowania mapy).\n• 🧭 Precyzyjne przypisywanie otwarć po S1/KR z pliku: rozpoznawanie krótkich nagłówków i słownika z bazy głównej, elastyczne dopasowanie nazwisk (np. Imię Nazwisko ↔ Nazwisko Imię) oraz twarde dziedziczenie kanonicznego bloku Region | S1 (otwarcie zawsze wędruje w horyzoncie razem ze swoim S1)."
 }
