@@ -1,5 +1,5 @@
 {
-  "version": "9.11.0",
+  "version": "9.12.0",
   "date": "2026-12-16",
-  "notes": "• 🫧 Pełny redesign iOS 26 Liquid Glass: wielowarstwowe, półprzezroczyste szkło z refrakcją, świetlnym obramowaniem Specular Rim i efektem soczewki Liquid Lens w całej aplikacji (paski, karty Modułów, pływające karty Trasy i Ustawienia, wszystkie 7 modali, Select Sheet, dymki mapy, banery i toasty — tryb jasny i ciemny).\n• ✨ Monochromatyczne ikony wektorowe (SF Symbols) w górnym pasku, rozwijanym menu ⋮, nawigacji zakładek, pływającym FAB, kartach Ustawienia/Trasy i nagłówkach modali.\n• 🎛️ Nowe kontrolki iOS 26: wszystkie 35 pól wyboru zamienione na szklane przełączniki Liquid Toggle (z obsługą stanu zablokowanego), kompaktowe pigułki filtrów na mapie oraz 10 szklanych suwaków kapsułowych."
+  "notes": "• 🫧 Uporządkowany i zweryfikowany iOS 26 Liquid Glass (tryb jasny, ciemny, telefon i laptop): usunięta ciemna belka za górnym paskiem w dark mode, naprawiony kontrast przycisku Akcje, banera Podgląd Bazy i wszystkich powiadomień Toast, pełne szkło w oknach alertów OTA, Select Sheet, 7 modalach i dymkach mapy oraz brak przyklejonych kółek po stuknięciu na telefonie.\n• 🧹 Refaktoring kodu CSS/HTML/JS: scalone 17 bloków mobilnych, wyczyszczone 811 starych nadpisań i 39 przestarzałych tokenów Material 3, usunięte 50 KB zdublowanego logo Base64 i martwy kod starego modułu krDiv.\n• ✨ Pełna spójność monochromatycznych ikon wektorowych (SF Symbols) we wszystkich kartach, zakładkach, przyciskach i listach wyboru."
 }
