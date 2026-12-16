@@ -1,5 +1,5 @@
 {
-  "version": "9.7.5",
+  "version": "9.8.0",
   "date": "2026-12-16",
-  "notes": "• 🏢 Naprawiony zapis adresu Centrali (HQ): poprawne rozpoznawanie miasta, kodu pocztowego XX-XXX, ulicy przez OSM oraz współrzędnych Lat, Lon.\n• 📍 Dodany przycisk „Wskaż Centralę na mapie” w karcie Centrali — pozwala postawić znacznik 🏢 jednym kliknięciem bezpośrednio na mapie (na telefonie automatycznie przełącza na widok mapy)."
+  "notes": "• ⚪ Nowe otwarcia na lekkim Canvasie (zero lagów): na mapie wyświetlają się wyłącznie przyszłe otwarcia i przeniesienia jako biały punkt z czarną obwódką, który po optymalizacji/symulacji przyjmuje kolor przypisanego OP.\n• 📋 Remonty, refity, rozbudowy i zamknięcia nie zmieniają już kropek na mapie ani nie obciążają przeglądarki — wyświetlają się w stopce karty punktu po kliknięciu.\n• ⇄ Przeniesienia (OTWARCIE - PRZENIESIENIE) liczone jako +0 netto w bilansie sieci (zastępują dotychczasowy adres punktu w horyzoncie)."
 }
