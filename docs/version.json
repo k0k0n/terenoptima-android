@@ -1,5 +1,5 @@
 {
-  "version": "9.10.2",
+  "version": "9.11.0",
   "date": "2026-12-16",
-  "notes": "Dwustronne blokowanie RPO i KOO (wiersz KOO z kłódką na karcie RPO, klikalne kłódki na pigułkach RPO w KOO, blokada całego zespołu KOO na karcie i w dymku mapy) + klikalne kłódki bezpośrednio na pigułkach KR na karcie RPO oraz szybkie filtry Zablokowane."
+  "notes": "TerenOptima v9.11.0 — iOS 26 Liquid Glass  Co się zmieniło: • Pełny redesign całego interfejsu w stylu iOS 26 Liquid Glass (jasny i ciemny motyw) — szkło z rozmyciem, świetlnym obramowaniem i efektem soczewki we wszystkich panelach, kartach, 7 modalach, listach wyboru, dymkach mapy i banerach. • Monochromatyczne ikony wektorowe (SF Symbols) w górnym pasku, menu narzędzi, nawigacji zakładek, pływającym FAB oraz nagłówkach okien. • Przeprojektowane kontrolki: 35 szklanych przełączników Liquid Toggle, 10 suwaków kapsułowych i pigułki filtrów mapy.  Co wnosi aktualizacja: • Lżejszy, bardziej przejrzysty widok mapy bez ciężkich nieprzezroczystych kart. • 100% spójny, nowoczesny wygląd w całej aplikacji — na telefonie i laptopie. • Brak zmian w zapisanych projektach .json, kłódkach i algorytmach podziału."
 }
