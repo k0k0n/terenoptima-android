@@ -1,5 +1,5 @@
 {
-  "version": "9.10.0",
+  "version": "9.10.1",
   "date": "2026-12-16",
-  "notes": "• 🏛️ Nowy silnik podziału DYR (KOO): 3 gotowe tryby (Czyste strefy / Równy bilans / Małe zmiany), prawdziwa kontrola 2D „Zero nakładania granic” (wykrywa przecięcia, enklawy i wyspy), elastyczna liczba OP (±1 względem średniej), Multi-Start (podział kątowy + przepływ + baza) oraz zamiany 2-za-2.\n• 🗑️ Automatyczne przeliczanie czystych granic po usunięciu DYR (tryb Auto).\n• 🫧 Płynne, zaokrąglone obrysy stref (Concave Hull + wygładzanie Chaikin) zarówno dla DYR, jak i dla OP oraz przyszłego horyzontu — koniec z kanciastymi trójkątami i pustymi wcięciami na mapie."
+  "notes": "• ⚖️ Dopracowany silnik DYR (KOO) w trybie „Równy bilans”: realna skala kary za rozstrzał punktów, tolerancja ±5%, elastyczne ±2 OP, start sektorowy pod równy wolumen oraz kontrola „Zero nakładania” liczona na centrach bloków OP (bez fałszywego blokowania granic).\n• 📅 Naprawiona pozycja paska „Horyzont” na mapie: na laptopie wyświetla się równo pod wyszukiwarką i przesuwa razem z panelem Modułów; na telefonie automatycznie znika przy otwarciu kart."
 }
