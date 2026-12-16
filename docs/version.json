@@ -1,5 +1,5 @@
 {
-  "version": "9.10.0",
+  "version": "9.10.1",
   "date": "2026-12-16",
-  "notes": "Nowy silnik KOO (3 tryby, kontrola 2D zero nakładania granic i wysp, elastyczne ±1 RPO, Multi-Start + zamiany 2-za-2 oraz automatyczne przeliczanie po usunięciu KOO) + płynne, zaokrąglone obrysy stref (Concave Hull + wygładzanie) dla KOO i RPO."
+  "notes": "Dopracowany silnik KOO w trybie Równy bilans (realna skala kary za rozstrzał drogerii, tolerancja ±5%, elastyczne ±2 RPO, start sektorowy pod równy wolumen i kontrola Zero nakładania na centrach RPO) + naprawiona pozycja paska Horyzont pod wyszukiwarką (bez przysłaniania przez kartę Modułów)."
 }
