@@ -1,5 +1,5 @@
 {
-  "version": "9.10.1",
+  "version": "9.10.2",
   "date": "2026-12-16",
-  "notes": "• ⚖️ Dopracowany silnik DYR (KOO) w trybie „Równy bilans”: realna skala kary za rozstrzał punktów, tolerancja ±5%, elastyczne ±2 OP, start sektorowy pod równy wolumen oraz kontrola „Zero nakładania” liczona na centrach bloków OP (bez fałszywego blokowania granic).\n• 📅 Naprawiona pozycja paska „Horyzont” na mapie: na laptopie wyświetla się równo pod wyszukiwarką i przesuwa razem z panelem Modułów; na telefonie automatycznie znika przy otwarciu kart."
+  "notes": "• 🔒 Dwustronne blokowanie OP ↔ DYR (RPO ↔ KOO): na karcie OP dodano wiersz „🏛️ DYR” z wyborem i kłódką oraz plakietką „🔒 DYR”, a na karcie DYR klikalne kłódki na każdej pigułce OP oraz przycisk „Zablokuj / Odblokuj zespół” (również w dymku DYR na mapie).\n• 🔒 Klikalne kłódki S1 (KR) prosto na karcie OP: każda pigułka S1 ma teraz własną kłódkę do szybkiego zamrażania bez wchodzenia w osobną zakładkę.\n• 🔎 Nowe szybkie filtry „🔒 Zablok.” w zakładkach OP oraz OP → DYR."
 }
