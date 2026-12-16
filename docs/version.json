@@ -1,5 +1,5 @@
 {
-  "version": "9.8.1",
+  "version": "9.9.0",
   "date": "2026-12-16",
-  "notes": "Naprawione klikanie i najeżdżanie na zwykłe punkty po wgraniu pliku inwestycji (wspólny silnik Canvas) oraz precyzyjne przypisywanie nowych otwarć po KR z pliku (krótkie nagłówki, elastyczne nazwiska i pełne dziedziczenie bloku Region/KR)."
+  "notes": "Nowy silnik głównej optymalizacji: elastyczne widełki 2-4 KR z Bezpiecznym limitem 160 przy twardym zakazie Max 2 DO, hamulec anty-kosmos (+65 km od najbliższego sąsiada / >175 km), realna zwartość stref (średnica km), zbijanie kominów sumy km oraz kaskadowe łańcuchy przesunięć (3-5 kroków)."
 }
