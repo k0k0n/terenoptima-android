@@ -1,5 +1,5 @@
 {
-  "version": "9.7.0",
+  "version": "9.7.1",
   "date": "2026-12-16",
-  "notes": "• 🧭 Nowa, czysta nawigacja iOS 18: Ustawienia przeniesione pod ⋮ (osobne okno), Planer Tras jako osobne pływające okno, usunięta zakładka Pkt→S1, porządek w przyciskach OP (tylko + OP i Potencjalny Wakat) oraz przeniesione Miasta OP do Ustawienia → GPS.\n• 👔 Widok OB (DO) rozbudowany o klikalne chipy podległych S1 (KR) ze skokiem na mapę.\n• 🎯 Potencjalny Wakat v2: silnik km/mies. + styk 2–3 sąsiednich OP + edytowalny Bezpieczny limit (domyślnie 160) i mobilny układ kart.\n• 🏢 Optymalizacja z pracą w Centrali (HQ): prawdziwy model korytarza „po drodze” (Dom ↔ Centrala)."
+  "notes": "• 🪟 Karty Trasy i Ustawień przebudowane na pływające karty iOS 18 (identyczny wygląd, zaokrąglenia, pigułka do ściągania w dół i pozycja nad dolnym dockiem jak karta Modułów).\n• 🔘 Naprawiona synchronizacja podświetlenia dolnego paska nawigacji po ściągnięciu karty Trasy lub Ustawień gestem w dół.\n• 🗑️ Masowe czyszczenie całej trasy jednym kliknięciem: stały przycisk w nagłówku Trasy, przycisk na dole listy przystanków oraz pływający pasek na mapie (Ukryj linie / Wyczyść całą trasę)."
 }
