@@ -1,5 +1,5 @@
 {
-  "version": "9.7.5",
+  "version": "9.8.0",
   "date": "2026-12-16",
-  "notes": "Naprawiony zapis adresu Centrali (miasto, kod XX-XXX, ulica OSM i Lat/Lon) + nowy przycisk „Wskaż Centralę na mapie” do stawiania pinu jednym kliknięciem."
+  "notes": "Lekkie renderowanie przyszłych otwarć i przeniesień na Canvasie (biały punkt z czarną obwódką, w symulacji kolor partnera), przeniesienia liczone jako +0 netto oraz przeniesienie remontów/refitów/zamknięć do stopki karty punktu (koniec przycinania mapy)."
 }
