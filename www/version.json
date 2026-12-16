@@ -1,5 +1,5 @@
 {
-  "version": "9.7.4",
+  "version": "9.7.5",
   "date": "2026-12-16",
-  "notes": "• 🎛️ Ikona filtrów przeniesiona z dołu mapy do górnej pigułki (obok ciemnego motywu i ⋮) — panel filtrów wysuwa się teraz bezpośrednio z góry.\n• 🎯 Nowy okrągły skrót GPS (celownik) nad przyciskiem Akcje — jednym kliknięciem oddala mapę na widok całej Polski bez zdejmowania aktywnego wyboru ani filtrów."
+  "notes": "• 🏢 Naprawiony zapis adresu Centrali (HQ): poprawne rozpoznawanie miasta, kodu pocztowego XX-XXX, ulicy przez OSM oraz współrzędnych Lat, Lon.\n• 📍 Dodany przycisk „Wskaż Centralę na mapie” w karcie Centrali — pozwala postawić znacznik 🏢 jednym kliknięciem bezpośrednio na mapie (na telefonie automatycznie przełącza na widok mapy)."
 }
