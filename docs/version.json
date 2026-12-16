@@ -1,5 +1,5 @@
 {
-  "version": "9.9.0",
+  "version": "9.10.0",
   "date": "2026-12-16",
-  "notes": "Nowy silnik głównej optymalizacji: elastyczne widełki 2-4 KR z Bezpiecznym limitem 160 przy twardym zakazie Max 2 DO, hamulec anty-kosmos (+65 km od najbliższego sąsiada / >175 km), realna zwartość stref (średnica km), zbijanie kominów sumy km oraz kaskadowe łańcuchy przesunięć (3-5 kroków)."
+  "notes": "Nowy silnik KOO (3 tryby, kontrola 2D zero nakładania granic i wysp, elastyczne ±1 RPO, Multi-Start + zamiany 2-za-2 oraz automatyczne przeliczanie po usunięciu KOO) + płynne, zaokrąglone obrysy stref (Concave Hull + wygładzanie) dla KOO i RPO."
 }
