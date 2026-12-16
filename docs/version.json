@@ -1,5 +1,5 @@
 {
-  "version": "9.10.1",
+  "version": "9.10.2",
   "date": "2026-12-16",
-  "notes": "Dopracowany silnik KOO w trybie Równy bilans (realna skala kary za rozstrzał drogerii, tolerancja ±5%, elastyczne ±2 RPO, start sektorowy pod równy wolumen i kontrola Zero nakładania na centrach RPO) + naprawiona pozycja paska Horyzont pod wyszukiwarką (bez przysłaniania przez kartę Modułów)."
+  "notes": "Dwustronne blokowanie RPO i KOO (wiersz KOO z kłódką na karcie RPO, klikalne kłódki na pigułkach RPO w KOO, blokada całego zespołu KOO na karcie i w dymku mapy) + klikalne kłódki bezpośrednio na pigułkach KR na karcie RPO oraz szybkie filtry Zablokowane."
 }
