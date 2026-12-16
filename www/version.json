@@ -1,5 +1,5 @@
 {
-  "version": "9.9.0",
+  "version": "9.10.0",
   "date": "2026-12-16",
-  "notes": "• ⚡ Nowy silnik głównej optymalizacji: elastyczne widełki 2–4 S1 (rozległe tereny schodzą do 2 S1, zwarte biorą do 4 S1) + konfigurowalny Bezpieczny limit (domyślnie 160 pkt) przy zachowaniu twardego zakazu Max 2 OB.\n• 🛑 Hamulec „anty-kosmos”: ostra kara za przerzuty dalej niż +65 km od najbliższego dostępnego OP oraz trasy >175 km.\n• 🧭 Prawdziwa zwartość stref (średnica km + blokada rozrzutu w przeciwne strony domu) oraz jednostronne zbijanie kominów sumy km i miesięcznych przebiegów.\n• ⛓️ Efekt domina: kaskadowe łańcuchy przesunięć (3–5 kroków między sąsiednimi OP) płynnie uwalniające miejsce dla sąsiednich S1."
+  "notes": "• 🏛️ Nowy silnik podziału DYR (KOO): 3 gotowe tryby (Czyste strefy / Równy bilans / Małe zmiany), prawdziwa kontrola 2D „Zero nakładania granic” (wykrywa przecięcia, enklawy i wyspy), elastyczna liczba OP (±1 względem średniej), Multi-Start (podział kątowy + przepływ + baza) oraz zamiany 2-za-2.\n• 🗑️ Automatyczne przeliczanie czystych granic po usunięciu DYR (tryb Auto).\n• 🫧 Płynne, zaokrąglone obrysy stref (Concave Hull + wygładzanie Chaikin) zarówno dla DYR, jak i dla OP oraz przyszłego horyzontu — koniec z kanciastymi trójkątami i pustymi wcięciami na mapie."
 }
