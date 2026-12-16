@@ -1,5 +1,5 @@
 {
-  "version": "9.8.0",
+  "version": "9.8.1",
   "date": "2026-12-16",
-  "notes": "Lekkie renderowanie przyszłych otwarć i przeniesień na Canvasie (biały punkt z czarną obwódką, w symulacji kolor partnera), przeniesienia liczone jako +0 netto oraz przeniesienie remontów/refitów/zamknięć do stopki karty punktu (koniec przycinania mapy)."
+  "notes": "Naprawione klikanie i najeżdżanie na zwykłe punkty po wgraniu pliku inwestycji (wspólny silnik Canvas) oraz precyzyjne przypisywanie nowych otwarć po KR z pliku (krótkie nagłówki, elastyczne nazwiska i pełne dziedziczenie bloku Region/KR)."
 }
