@@ -1,5 +1,5 @@
 {
-  "version": "9.10.2",
+  "version": "9.11.0",
   "date": "2026-12-16",
-  "notes": "• 🔒 Dwustronne blokowanie OP ↔ DYR (RPO ↔ KOO): na karcie OP dodano wiersz „🏛️ DYR” z wyborem i kłódką oraz plakietką „🔒 DYR”, a na karcie DYR klikalne kłódki na każdej pigułce OP oraz przycisk „Zablokuj / Odblokuj zespół” (również w dymku DYR na mapie).\n• 🔒 Klikalne kłódki S1 (KR) prosto na karcie OP: każda pigułka S1 ma teraz własną kłódkę do szybkiego zamrażania bez wchodzenia w osobną zakładkę.\n• 🔎 Nowe szybkie filtry „🔒 Zablok.” w zakładkach OP oraz OP → DYR."
+  "notes": "• 🫧 Pełny redesign iOS 26 Liquid Glass: wielowarstwowe, półprzezroczyste szkło z refrakcją, świetlnym obramowaniem Specular Rim i efektem soczewki Liquid Lens w całej aplikacji (paski, karty Modułów, pływające karty Trasy i Ustawienia, wszystkie 7 modali, Select Sheet, dymki mapy, banery i toasty — tryb jasny i ciemny).\n• ✨ Monochromatyczne ikony wektorowe (SF Symbols) w górnym pasku, rozwijanym menu ⋮, nawigacji zakładek, pływającym FAB, kartach Ustawienia/Trasy i nagłówkach modali.\n• 🎛️ Nowe kontrolki iOS 26: wszystkie 35 pól wyboru zamienione na szklane przełączniki Liquid Toggle (z obsługą stanu zablokowanego), kompaktowe pigułki filtrów na mapie oraz 10 szklanych suwaków kapsułowych."
 }
