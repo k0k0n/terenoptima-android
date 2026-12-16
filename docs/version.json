@@ -1,5 +1,5 @@
 {
-  "version": "9.7.4",
+  "version": "9.7.5",
   "date": "2026-12-16",
-  "notes": "Aktualizacja interfejsu i funkcji TerenOptima"
+  "notes": "Naprawiony zapis adresu Centrali (miasto, kod XX-XXX, ulica OSM i Lat/Lon) + nowy przycisk „Wskaż Centralę na mapie” do stawiania pinu jednym kliknięciem."
 }
