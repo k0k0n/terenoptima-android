@@ -1,5 +1,5 @@
 {
-  "version": "9.12.1",
+  "version": "9.12.2",
   "date": "2026-12-17",
-  "notes": "TerenOptima v9.12.1 — Uporządkowany interfejs i neutralne opisy  • Spójny, półprzezroczysty interfejs w trybie jasnym i ciemnym (telefon i laptop) z pełnym kontrastem wszystkich pasków, okien i powiadomień. • Uporządkowane, neutralne etykiety, opisy wersji i komentarze w kodzie."
+  "notes": "TerenOptima v9.12.2 — Przypięty pasek w zakładce DYR/KOO  • W zakładce DYR/KOO podzakładki, przycisk + DYR oraz bilans sieci (Cel / Zakres / Różnica) zostają teraz przypięte na stałe podczas przewijania listy osób — analogicznie do paska filtrów w zakładce OP/RPO. • Wzmocnione półprzezroczyste rozmycie tła pod przypiętymi paskami w obu motywach (jasnym i ciemnym) dla lepszej czytelności przy przewijaniu."
 }
