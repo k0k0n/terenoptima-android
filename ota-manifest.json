@@ -1,0 +1,12 @@
+{
+  "app": "TerenOptima",
+  "version": "9.13.1",
+  "minNativeVersion": "8.3.0",
+  "publishedAt": "2026-12-17T20:43:06.633Z",
+  "url": "https://github.com/k0k0n/terenoptima-android/releases/download/ota-latest/terenoptima-ota-v9.13.1.zip",
+  "sha256": "be34a97aba9b1d1eabe820beb9efe08bf4f09ab33d0ecffeff6eddeba411c5a9",
+  "sizeBytes": 755768,
+  "notes": "TerenOptima v9.13.1 — Bezpieczna aktualizacja podziału + szybkie dodawanie/odpinanie S1 na karcie OP  Co się zmieniło: • Nowy tryb importu „Aktualizuj tylko podział” (Excel/CSV/Ctrl+V i Kreator): podmienia wyłącznie przypisania OP/S1/OB/DYR, zachowując GPS (lat/lon), statusy kodów, domy OP/DYR, nowe otwarcia i cache OSRM/OSM. • Automatyczne porównanie różnic (stary podział jako baza) oraz raport punktów spoza nowego pliku z kopiowaniem do Excela i filtrem „Poza podziałem”. • Szybkie zarządzanie S1 na każdej karcie OP: pigułka „+ Dodaj S1” z wyszukiwarką (po S1, regionie, mieście lub obecnym OP) oraz przycisk „−” do przeniesienia S1 do innego OP lub odpięcia do puli nieprzypisanych.",
+  "signature": "Ddh/jhdl8IPmv3QfQY+Jq85rspluzGKwGS99+lg4aYupl1tc4y6FXksZzlJKj8THQ6AJkAsDTL8jzBF4yNJLnA==",
+  "signatureAlg": "ECDSA-P256-SHA256"
+}
