@@ -1,9 +1,9 @@
 /* ==========================================================================
-   TerenOptima v9.12.2 — Service Worker (PWA Offline + Omijanie Cache HTTP)
+   TerenOptima v9.13.0 — Service Worker (100% Lokalne vendor/ + Offline-First)
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'terenoptima-pwa-v9.12.2';
+var CACHE_NAME = 'terenoptima-pwa-v9.13.0';
 var REQUIRED_CORE = [
   './index.html',
   './pwa-runtime.js',
@@ -11,17 +11,15 @@ var REQUIRED_CORE = [
 ];
 var OPTIONAL_CORE = [
   './',
+  './vendor/leaflet.css',
+  './vendor/leaflet.js',
+  './vendor/xlsx.full.min.js',
   './android-bridge.js',
   './ota-updater.js',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
   './icons/apple-touch-icon.png'
-];
-var EXTERNAL_LIBS = [
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css',
-  'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js',
-  'https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js'
 ];
 var BYPASS_HOSTS = [
   'router.project-osrm.org',
@@ -44,20 +42,11 @@ function fetchReloadAndPut(cache, url) {
 self.addEventListener('install', function (event) {
   event.waitUntil(
     caches.open(CACHE_NAME).then(function (cache) {
-      // Pliki rdzenia zawsze pobieramy z sieci z ominięciem 10-min cache HTTP GitHub Pages
       return Promise.all(REQUIRED_CORE.map(function (url) {
         return fetchReloadAndPut(cache, url);
       })).then(function () {
-        // Pliki opcjonalne (mostki Androida, ikony) keszujemy miękko — brak pliku nie przerywa instalacji PWA
         return Promise.all(OPTIONAL_CORE.map(function (url) {
           return fetchReloadAndPut(cache, url).catch(function () {});
-        }));
-      }).then(function () {
-        // Zewnętrzne biblioteki (Leaflet / SheetJS) keszujemy miękko
-        return Promise.all(EXTERNAL_LIBS.map(function (url) {
-          return fetch(url, { mode: 'cors' }).then(function (res) {
-            if (res && res.ok) return cache.put(url, res);
-          }).catch(function () {});
         }));
       });
     })
@@ -119,7 +108,6 @@ self.addEventListener('fetch', function (event) {
   try { urlObj = new URL(req.url); } catch (e) { return; }
   if (urlObj.protocol !== 'http:' && urlObj.protocol !== 'https:') return;
 
-  // Zawsze świeży odczyt version.json (wykrywanie nowej wersji na GitHub Pages)
   if (urlObj.pathname.endsWith('/version.json') || urlObj.pathname === '/version.json') {
     event.respondWith(
       fetch(new Request(req.url, { cache: 'no-store' })).catch(function () {
@@ -129,10 +117,8 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Kafelki map i API (OSRM / OSM / Pogoda / TomTom) idą prosto do sieci
   if (shouldBypass(urlObj)) return;
 
-  // Nawigacja (index.html): Network-first z ominięciem cache HTTP przeglądarki
   if (req.mode === 'navigate' || urlObj.pathname.endsWith('/index.html') || urlObj.pathname.endsWith('/')) {
     var cacheMode = urlObj.searchParams.has('_upd') ? 'reload' : 'no-cache';
     event.respondWith(
@@ -151,7 +137,6 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Pliki uruchomieniowe aplikacji (pwa-runtime.js, manifest.json, mostki): Network-first z fallbackiem offline
   if (urlObj.origin === self.location.origin && isNetworkFirstAppFile(urlObj.pathname)) {
     event.respondWith(
       fetch(new Request(req.url, { cache: 'no-cache' })).then(function (netRes) {
@@ -167,17 +152,19 @@ self.addEventListener('fetch', function (event) {
     return;
   }
 
-  // Pozostałe pliki statyczne (ikony, Leaflet, SheetJS, fonty): Cache-first z dogrywaniem z sieci
-  event.respondWith(
-    caches.match(req).then(function (cached) {
-      if (cached) return cached;
-      return fetch(req).then(function (netRes) {
-        if (netRes && netRes.ok && (urlObj.origin === self.location.origin || urlObj.hostname.indexOf('unpkg.com') >= 0 || urlObj.hostname.indexOf('sheetjs.com') >= 0 || urlObj.hostname.indexOf('fonts.g') >= 0)) {
-          var copy = netRes.clone();
-          caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
-        }
-        return netRes;
-      });
-    })
-  );
+  // Pozostałe lokalne pliki statyczne (ikony, ./vendor/leaflet.*, ./vendor/xlsx.*): Cache-first
+  if (urlObj.origin === self.location.origin) {
+    event.respondWith(
+      caches.match(req).then(function (cached) {
+        if (cached) return cached;
+        return fetch(req).then(function (netRes) {
+          if (netRes && netRes.ok) {
+            var copy = netRes.clone();
+            caches.open(CACHE_NAME).then(function (cache) { cache.put(req, copy); });
+          }
+          return netRes;
+        });
+      })
+    );
+  }
 });
