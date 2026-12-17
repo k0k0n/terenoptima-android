@@ -1,5 +1,5 @@
 {
-  "version": "9.12.2",
+  "version": "9.13.0",
   "date": "2026-12-17",
-  "notes": "TerenOptima v9.12.2 — Przypięty pasek w zakładce DYR/KOO  • W zakładce DYR/KOO podzakładki, przycisk + DYR oraz bilans sieci (Cel / Zakres / Różnica) zostają teraz przypięte na stałe podczas przewijania listy osób — analogicznie do paska filtrów w zakładce OP/RPO. • Wzmocnione półprzezroczyste rozmycie tła pod przypiętymi paskami w obu motywach (jasnym i ciemnym) dla lepszej czytelności przy przewijaniu."
+  "notes": "TerenOptima v9.13.0 — Szyfrowanie AES-256, lokalny ./vendor/ i Tryb ścisły offline  • Szyfrowanie projektów .json hasłem (AES-256-GCM + PBKDF2-SHA256) z dwoma polami hasła przy zapisie oraz oknem odszyfrowania przy wczytywaniu. • Przeniesienie bibliotek Leaflet i SheetJS do lokalnego folderu ./vendor/ + ścisłe CSP (zero zewnętrznych skryptów CDN i Google Fonts). • Nowy przełącznik „Tryb ścisły offline” w Ustawienia → Projekt/OTA blokujący zewnętrzne API (OSRM, Open-Meteo, OSM, TomTom)."
 }
