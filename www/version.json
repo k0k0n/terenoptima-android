@@ -1,5 +1,5 @@
 {
-  "version": "9.12.0",
-  "date": "2026-12-16",
-  "notes": "• 🫧 Uporządkowany i zweryfikowany iOS 26 Liquid Glass (tryb jasny, ciemny, telefon i laptop): usunięta ciemna belka za górnym paskiem w dark mode, naprawiony kontrast przycisku Akcje, banera Podgląd Bazy i wszystkich powiadomień Toast, pełne szkło w oknach alertów OTA, Select Sheet, 7 modalach i dymkach mapy oraz brak przyklejonych kółek po stuknięciu na telefonie.\n• 🧹 Refaktoring kodu CSS/HTML/JS: scalone 17 bloków mobilnych, wyczyszczone 811 starych nadpisań i 39 przestarzałych tokenów Material 3, usunięte 50 KB zdublowanego logo Base64 i martwy kod starego modułu krDiv.\n• ✨ Pełna spójność monochromatycznych ikon wektorowych (SF Symbols) we wszystkich kartach, zakładkach, przyciskach i listach wyboru."
+  "version": "9.12.1",
+  "date": "2026-12-17",
+  "notes": "• 🎨 Uporządkowany, spójny interfejs w trybie jasnym i ciemnym (telefon i laptop): czysty górny pasek w trybie ciemnym, wyraźny kontrast przycisku Akcje, banera Podgląd Bazy i powiadomień Toast oraz pełna półprzezroczystość we wszystkich oknach, modalach i dymkach mapy.\n• 🧹 Refaktoring i czyszczenie opisów: neutralne etykiety UI i komentarze, scalone reguły mobilne CSS, usunięte stare konflikty stylów, zlikwidowany duplikat logo Base64 (-50 KB) oraz wycięty martwy kod starego modułu krDiv.\n• ✨ Pełna spójność monochromatycznych ikon wektorowych we wszystkich kartach, zakładkach, przyciskach i listach wyboru."
 }
