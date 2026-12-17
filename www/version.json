@@ -1,5 +1,5 @@
 {
-  "version": "9.13.0",
+  "version": "9.13.1",
   "date": "2026-12-17",
-  "notes": "• 🔐 Szyfrowanie projektów .json hasłem (AES-256-GCM + PBKDF2-SHA256): przy zapisie projektu można ustawić hasło (dwa pola z podglądem), a przy wczytywaniu zaszyfrowanego pliku wyskakuje okno odszyfrowania. Stare niezaszyfrowane projekty nadal otwierają się bez zmian.\n• 🛡️ Odcięcie zewnętrznych CDN: biblioteki Leaflet i SheetJS ładują się lokalnie z folderu ./vendor/ przy ścisłym nagłówku CSP (script-src 'self'), bez Google Fonts i obcych skryptów.\n• ✈️ Tryb ścisły offline (Ustawienia → Projekt/OTA): jeden przełącznik blokujący wszystkie zewnętrzne zapytania API (OSRM, Open-Meteo, Photon, Nominatim, TomTom)."
+  "notes": "• 🔄 Bezpieczna aktualizacja samego podziału (Excel/CSV/Ctrl+V): podmienia wyłącznie przypisania OP / S1 / OB / DYR i zachowuje w 100% dotychczasowe współrzędne GPS (lat/lon), statusy kodów, domy OP/DYR, nowe otwarcia oraz cache OSRM/OSM.\n• 📊 Porównanie różnic i raport brakujących punktów: stary podział zapisuje się automatycznie jako baza (Diff), a punkty nieobecne w nowym pliku zostają na mapie wraz z raportem, kopiowaniem do Excela i filtrem „Poza podziałem”.\n• ➕➖ Szybkie zarządzanie S1 prosto na karcie każdego OP: pigułka „+ Dodaj S1” z wyszukiwarką (po nazwie S1, regionie, mieście lub obecnym OP) oraz przycisk „−” przy każdym S1 do natychmiastowego przeniesienia do innego OP albo odpięcia do puli nieprzypisanych."
 }

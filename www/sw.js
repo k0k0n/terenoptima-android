@@ -1,9 +1,9 @@
 /* ==========================================================================
-   TerenOptima v9.13.0 — Service Worker (100% Lokalne vendor/ + Offline-First)
+   TerenOptima v9.13.1 — Service Worker (100% Lokalne vendor/ + Offline-First)
    ========================================================================== */
 'use strict';
 
-var CACHE_NAME = 'terenoptima-pwa-v9.13.0';
+var CACHE_NAME = 'terenoptima-pwa-v9.13.1';
 var REQUIRED_CORE = [
   './index.html',
   './pwa-runtime.js',
