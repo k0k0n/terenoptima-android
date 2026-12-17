@@ -1,5 +1,5 @@
 {
-  "version": "9.12.1",
+  "version": "9.12.2",
   "date": "2026-12-17",
-  "notes": "• 🎨 Uporządkowany, spójny interfejs w trybie jasnym i ciemnym (telefon i laptop): czysty górny pasek w trybie ciemnym, wyraźny kontrast przycisku Akcje, banera Podgląd Bazy i powiadomień Toast oraz pełna półprzezroczystość we wszystkich oknach, modalach i dymkach mapy.\n• 🧹 Refaktoring i czyszczenie opisów: neutralne etykiety UI i komentarze, scalone reguły mobilne CSS, usunięte stare konflikty stylów, zlikwidowany duplikat logo Base64 (-50 KB) oraz wycięty martwy kod starego modułu krDiv.\n• ✨ Pełna spójność monochromatycznych ikon wektorowych we wszystkich kartach, zakładkach, przyciskach i listach wyboru."
+  "notes": "• 📌 Przypięty górny pasek w zakładce DYR/KOO (sticky): przy przewijaniu listy osób podzakładki, przycisk + DYR oraz bilans sieci (Cel / Zakres / Różnica) zostają na stałe przypięte u góry z półprzezroczystym rozmyciem tła — identycznie jak pasek filtrów w zakładce OP/RPO.\n• ✨ Wzmocnione rozmycie tła pod przypiętym paskiem filtrów OP i paskiem DYR, dzięki czemu przewijane pod spodem karty nie zlewają się z tekstem."
 }
